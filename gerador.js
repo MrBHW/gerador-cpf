@@ -93,3 +93,46 @@ function baixarExcel() {
   XLSX.utils.book_append_sheet(wb, ws, 'CPFs');
   XLSX.writeFile(wb, `cpfs_ficticios_${cpfsGerados.length}.xlsx`);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  FORMATADOR DE TEXTO
+ *  Deixa tudo em MAIÚSCULAS, remove acentos e troca Ç por C.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+function formatarTexto() {
+  const original = document.getElementById('textoOriginal').value;
+
+  const formatado = original
+    .replace(/ç/g, 'c').replace(/Ç/g, 'C')   // Ç → C
+    .normalize('NFD')                         // separa letra e acento (á → a + ´)
+    .replace(/[̀-ͯ]/g, '')          // remove os acentos
+    .toUpperCase();
+
+  document.getElementById('textoFormatado').value = formatado;
+  document.getElementById('btnCopiar').disabled = formatado.trim() === '';
+}
+
+function copiarTexto() {
+  const saida = document.getElementById('textoFormatado');
+  const btn   = document.getElementById('btnCopiar');
+
+  const feedback = () => {
+    btn.textContent = 'COPIADO!';
+    setTimeout(() => { btn.textContent = 'COPIAR'; }, 1500);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(saida.value).then(feedback);
+  } else {
+    // Alternativa para quando o site é aberto direto do arquivo (file://)
+    saida.select();
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+    feedback();
+  }
+}
+
+// Se o texto original for alterado, o COPIAR apaga até formatar de novo.
+document.getElementById('textoOriginal').addEventListener('input', () => {
+  document.getElementById('btnCopiar').disabled = true;
+});

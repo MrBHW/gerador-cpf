@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gerador de CPFs Fictícios</title>
+  <title>Gerador de CPFs e Formatador de Texto</title>
 
   <!--
     BIBLIOTECA XLSX
@@ -55,7 +55,20 @@
     /* ─── LAYOUT CENTRAL ───────────────────────────────────────────────── */
     .container {
       width: 100%;
-      max-width: 560px;
+      max-width: 1160px;
+    }
+
+    /* Duas colunas: CPF à esquerda, formatador à direita */
+    .colunas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Em telas estreitas, uma coluna embaixo da outra */
+    @media (max-width: 900px) {
+      .colunas { grid-template-columns: 1fr; }
     }
 
     /* ─── CABEÇALHO ────────────────────────────────────────────────────── */
@@ -285,6 +298,42 @@
       text-align: right;
     }
 
+    /* ─── FORMATADOR DE TEXTO ──────────────────────────────────────────── */
+    .formatador-titulo {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 12px 14px;
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    /* Resultado: só leitura, mas dá pra selecionar e copiar normalmente. */
+    #textoFormatado { color: var(--accent); }
+
+    /* Botão COPIAR "aceso" quando há texto formatado. */
+    #btnCopiar:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     /* ─── RODAPÉ ────────────────────────────────────────────────────────── */
     footer {
       margin-top: 32px;
@@ -302,12 +351,15 @@
     <!-- CABEÇALHO -->
     <header>
       <span class="badge">Propriedade do Time de Treinamento Gestão de Rede Nacional</span>
-      <h1>Gerador de CPFs Fictícios</h1>
+      <h1>Gerador de CPFs e Formatador de Texto</h1>
       <p>
         CPFs matematicamente válidos (dígitos verificadores corretos),
         sem pontuação, prontos para uso na Neolude e em plataformas adversas.
       </p>
     </header>
+
+    <div class="colunas">
+    <div class="coluna-cpf">
 
     <!-- ESTATÍSTICAS (aparecem após gerar) -->
     <div class="stats" id="stats">
@@ -365,6 +417,33 @@
         <p class="preview-more" id="mais"></p>
       </div>
     </div>
+
+    </div><!-- fim coluna CPF -->
+
+    <div class="coluna-formatador">
+    <!-- FORMATADOR DE TEXTO -->
+    <div class="card">
+      <p class="formatador-titulo">Formatador de texto</p>
+      <div class="controls">
+        <div class="field">
+          <label for="textoOriginal">Digite ou cole o texto</label>
+          <textarea id="textoOriginal" placeholder="Ex: Conceição Araújo"></textarea>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-primary" onclick="formatarTexto()">Formatar</button>
+          <button class="btn-secondary" id="btnCopiar" onclick="copiarTexto()" disabled>COPIAR</button>
+        </div>
+
+        <div class="field">
+          <label for="textoFormatado">Texto formatado</label>
+          <textarea id="textoFormatado" readonly placeholder="O resultado aparece aqui"></textarea>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- fim coluna formatador -->
+    </div><!-- fim colunas -->
 
     <!-- RODAPÉ INFORMATIVO -->
     <footer>
