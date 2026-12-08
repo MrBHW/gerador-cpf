@@ -96,7 +96,8 @@ function baixarExcel() {
 
 /* ═══════════════════════════════════════════════════════════════════════════
  *  FORMATADOR DE TEXTO
- *  Deixa tudo em MAIÚSCULAS, remove acentos e troca Ç por C.
+ *  Deixa tudo em MAIÚSCULAS, remove acentos e troca Ç por C
+ *  e remove hífens, pontos e vírgulas.
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 function formatarTexto() {
@@ -106,6 +107,16 @@ function formatarTexto() {
     .replace(/ç/g, 'c').replace(/Ç/g, 'C')   // Ç → C
     .normalize('NFD')                         // separa letra e acento (á → a + ´)
     .replace(/[̀-ͯ]/g, '')          // remove os acentos
+    // Entre números: remove - . , sem deixar espaço (123.456-78 → 12345678)
+    .replace(/(\d)[-.,]+(?=\d)/g, '$1')
+    // Entre palavras: vira espaço (São-Paulo → SAO PAULO); se já houver
+    // espaço do lado (ex: "Araújo, 123") ou estiver na ponta, só remove
+    .replace(/[-.,]+/g, (m, pos, txt) => {
+      const antes  = txt[pos - 1];
+      const depois = txt[pos + m.length];
+      if (!antes || !depois || /\s/.test(antes) || /\s/.test(depois)) return '';
+      return ' ';
+    })
     .toUpperCase();
 
   document.getElementById('textoFormatado').value = formatado;
